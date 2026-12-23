@@ -82,7 +82,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 /* ───────── 單一車廂門（3D）───────── */
 .door{position:relative;display:block;width:100%;aspect-ratio:5/4;padding:0;border:0;background:none;border-radius:9px;perspective:900px}
 @media (min-width:600px){.door{aspect-ratio:4/5}}
-.inside{position:absolute;inset:0;border-radius:9px;overflow:hidden;visibility:hidden;
+.inside{position:absolute;inset:0;border-radius:9px;overflow:hidden;visibility:hidden;transition:visibility 0s var(--open);
   background:radial-gradient(circle at 50% 58%,#a5522a 0,#5b1f17 48%,#250a0d 100%);
   box-shadow:inset 0 10px 22px rgba(0,0,0,.75),inset 0 0 0 5px #e9dcc0,inset 0 0 0 6px rgba(0,0,0,.45)}
 .inside::after{content:"";position:absolute;left:6px;right:6px;bottom:6px;height:17%;background:linear-gradient(#7a3a20,#40170f);z-index:0}
@@ -103,13 +103,13 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 .is-locked .num{color:#d3b06c}
 .is-today .front{box-shadow:inset 0 0 0 3px var(--goldlight),0 0 26px 4px rgba(248,220,154,.6)}
 .is-final .front{box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 6px rgba(4,16,44,.45),inset 0 0 0 7px rgba(240,203,124,.7)}
-.is-opened .inside,.is-opening .inside{visibility:visible}
+.is-opened .inside,.is-opening .inside{visibility:visible;transition:none}
 .is-opened .leaf{transform:rotateY(-102deg)}
 .is-opened .inside svg.ico{transform:translateX(-50%) scale(1);opacity:1}
 .is-opening{z-index:5}
 @media (hover:hover){
   .is-ready:not(.is-opened):hover .leaf{transform:rotateY(-16deg);transition-duration:.35s}
-  .is-ready:not(.is-opened):hover .inside{visibility:visible}
+  .is-ready:not(.is-opened):hover .inside{visibility:visible;transition:none}
   .is-opened:hover .inside{filter:brightness(1.18)}
 }
 .shake{animation:shake .5s}
@@ -182,6 +182,7 @@ dialog:not(.gala) #snow24{display:none}
 .switch input:checked{background:#c50014}.switch input:checked::after{transform:translateX(22px)}
 .ghost{min-height:44px;padding:0 16px;border:1px solid rgba(230,184,92,.6);border-radius:8px;background:rgba(4,18,46,.6)}
 .ghost:hover{background:rgba(230,184,92,.18)}
+.ghost:disabled{opacity:.5;cursor:default;background:rgba(4,18,46,.6)}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after,::backdrop{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
@@ -202,6 +203,7 @@ dialog:not(.gala) #snow24{display:none}
     <span id="statOpened"></span>
     <span id="statCountdown"></span>
     <button class="btn" id="todayBtn" type="button" data-i18n="openToday"></button>
+    <button class="ghost" id="resetBtn" type="button" data-i18n="reset"></button>
   </div>
 
   <!-- 標題牌匾（文字由多語系字典填入） -->
@@ -218,7 +220,6 @@ dialog:not(.gala) #snow24{display:none}
   <p class="mb-5" data-i18n="legend"></p>
   <div class="dev" id="devPanel">
     <label class="switch"><input type="checkbox" role="switch" id="devToggle"><span data-i18n="devMode"></span></label>
-    <button class="ghost" id="resetBtn" type="button" data-i18n="reset"></button>
   </div>
 </footer>
 
@@ -244,7 +245,7 @@ const CONFIG = {
   // 頁面底部也有開關；使用者切換過後，以 localStorage 的記錄為準。
   DEV_MODE: false,
 
-  // 是否在頁面底部顯示「測試模式開關 / 清除紀錄」。正式上線請改成 false（測試模式也會一併停用）。
+  // 是否在頁面底部顯示「測試模式開關」。正式上線請改成 false（測試模式也會一併停用）。
   SHOW_DEV_PANEL: false,
 
   // 模擬今天的日期，用來測試鎖定邏輯，例如 '2026-12-05'。正常使用請保持 null。
@@ -277,7 +278,7 @@ const I18N = {
     date: '12 月 {d} 日', train: 'ICE {d} 次', platform: '第 {d} 月台',
     funTitle: '車上閒聊', close: '關閉', done: '繼續旅程',
     todoText: '這節車廂的故事還在裝載中，敬請期待。',
-    devMode: '開發者測試模式（可開啟任何一天）', reset: '清除開啟紀錄', resetDone: '開啟紀錄已清除',
+    devMode: '開發者測試模式（可開啟任何一天）', reset: '全部關上，重新開始', resetDone: '所有的門都關上了',
   },
   de: {
     langName: 'DE', langLabel: 'Sprache wählen',
@@ -293,7 +294,7 @@ const I18N = {
     date: '{d}. Dezember', train: 'ICE {d}', platform: 'Gleis {d}',
     funTitle: 'Bordgespräch', close: 'Schließen', done: 'Weiterfahren',
     todoText: 'Die Geschichte in diesem Wagen wird noch verladen. Bitte etwas Geduld!',
-    devMode: 'Entwicklermodus (alle Türchen frei)', reset: 'Verlauf löschen', resetDone: 'Verlauf gelöscht',
+    devMode: 'Entwicklermodus (alle Türchen frei)', reset: 'Alle Türchen schließen', resetDone: 'Alle Türchen sind wieder zu',
   },
   en: {
     langName: 'EN', langLabel: 'Choose language',
@@ -309,7 +310,7 @@ const I18N = {
     date: '{d} December', train: 'ICE {d}', platform: 'Platform {d}',
     funTitle: 'Overheard on board', close: 'Close', done: 'Continue the journey',
     todoText: 'The story in this carriage is still being loaded. Please check back soon.',
-    devMode: 'Developer test mode (any door opens)', reset: 'Clear opened doors', resetDone: 'Opened doors cleared',
+    devMode: 'Developer test mode (any door opens)', reset: 'Close all doors', resetDone: 'All doors are closed again',
   },
 };
 
@@ -1277,6 +1278,7 @@ function refresh() {
   $('#todayBtn').hidden = today < 1 || today > 24;
   $('#todayBtn').style.display = $('#todayBtn').hidden ? 'none' : '';
   $('#todayBtn').textContent = t(state.opened.has(today) ? 'readToday' : 'openToday');
+  $('#resetBtn').disabled = !state.opened.size;          // 沒有開過的門時停用
   if ($('#devToggle')) $('#devToggle').checked = state.dev;   // 上線版沒有測試面板
 }
 
@@ -1463,10 +1465,17 @@ document.addEventListener('DOMContentLoaded', () => {
     doors[day].scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' });
     setTimeout(() => onDoor(day), state.opened.has(day) || reduced.matches ? 0 : 550);
   });
+  // 全部關上：清除本季開啟紀錄，回到預設狀態
+  $('#resetBtn').addEventListener('click', () => {
+    if (state.busy) return;
+    state.opened.clear();
+    store.set(openedKey(), []);
+    refresh();
+    toast(t('resetDone'));
+  });
   if (!CONFIG.SHOW_DEV_PANEL) $('#devPanel').remove();
   else {
     $('#devToggle').addEventListener('change', e => { state.dev = e.target.checked; store.set('dev', state.dev); refresh(); });
-    $('#resetBtn').addEventListener('click', () => { state.opened.clear(); store.set(openedKey(), []); refresh(); toast(t('resetDone')); });
   }
 
   // 跨過午夜或切回分頁時，自動更新可開啟的日期
