@@ -4,6 +4,8 @@
 
 使用 React、Vite 與 Tailwind CSS。
 
+網站：https://wante98.github.io/advent-calendar/
+
 ## 開始使用
 
 需要 Node.js 22.12 以上版本。
@@ -14,6 +16,10 @@ npm run dev      # 開發模式，頁面底部有「測試模式」開關，可�
 npm run build    # 編譯正式版到 dist/，不顯示測試開關
 npm run preview  # 預覽編譯結果
 ```
+
+## 部署
+
+推送到 `main` 後，GitHub Actions 會自動編譯並更新網站（`.github/workflows/deploy.yml`）。
 
 ## 常用修改
 
