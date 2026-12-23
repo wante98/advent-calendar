@@ -702,7 +702,7 @@ function refresh() {
   $('#todayBtn').hidden = today < 1 || today > 24;
   $('#todayBtn').style.display = $('#todayBtn').hidden ? 'none' : '';
   $('#todayBtn').textContent = t(state.opened.has(today) ? 'readToday' : 'openToday');
-  $('#devToggle').checked = state.dev;
+  if ($('#devToggle')) $('#devToggle').checked = state.dev;   // 上線版沒有測試面板
 }
 
 /* ── 套用語系（標題、按鈕、門、開啟中的彈窗同步更新）── */
